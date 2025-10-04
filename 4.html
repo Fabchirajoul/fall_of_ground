@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FoG — Unsupported Span & FOS Visualization</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  body{background:#f6f8f7}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:280px;background:#1f5c7a;color:#fff;padding:1rem;overflow-y:auto}
+  .sidebar a{display:block;color:#e6f7ff;text-decoration:none;padding:.55rem .7rem;border-radius:.5rem}
+  .sidebar a.active,.sidebar a:hover{background:rgba(255,255,255,.14)}
+  .main{margin-left:280px;padding:1.2rem}
+  .module{display:none}
+  .section-card{border-radius:.75rem}
+  .note{font-size:.92rem;color:#5b6a66}
+  .muted{color:#6b7b76}
+  .val{font-weight:700}
+  canvas.pixel{image-rendering:crisp-edges;image-rendering:pixelated}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="d-flex align-items-center mb-3">
+    <div class="rounded-circle bg-light me-2" style="width:44px;height:44px"></div>
+    <div><div class="fw-bold">FoG Suite</div><small>AI Mine Safety</small></div>
+  </div>
+  <nav id="nav">
+    <a href="#span" data-open="span" class="active">Unsupported Span Predictor</a>
+    <a href="#seis" data-open="seis">Seismic & Microseismic</a>
+    <a href="#vision" data-open="vision">Imaging (Face AI)</a>
+  </nav>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <h2 class="fw-bold mb-3">UNSUPPORTED SPAN PREDICTOR — with FOS Chart</h2>
+
+  <!-- ========= Unsupported Span module (unchanged) ========= -->
+  <section id="span" class="module" style="display:block;">
+    <div class="card section-card mb-3">
+      <div class="card-header bg-primary text-white">
+        <i class="bi bi-rulers me-1"></i> Inputs
+      </div>
+      <div class="card-body">
+        <form id="formSpan" class="row g-2">
+          <div class="col-lg-6">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">Density</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="rho" value="2700" step="1">
+                  <span class="input-group-text">kg/m³</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Depth/Height</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="depth" value="500" step="1">
+                  <span class="input-group-text">m</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">UCS</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="ucs" value="120">
+                  <span class="input-group-text">MPa</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">RQD</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="rqd" value="70" min="0" max="100">
+                  <span class="input-group-text">%</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><span class="me-1">J<sub>n</sub></span>Description</label>
+                <select class="form-select" name="Jn">
+                  <option value="2">Massive / very few joints (2)</option>
+                  <option value="6" selected>2 joint sets (6)</option>
+                  <option value="9">3 joint sets (9)</option>
+                  <option value="12">3 sets + random (12)</option>
+                  <option value="18">Heavily jointed (18)</option>
+                  <option value="20">Crushed / gouge (20)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><span class="me-1">J<sub>r</sub></span>Description</label>
+                <select class="form-select" name="Jr">
+                  <option value="4">Rough, interlocked (4)</option>
+                  <option value="3" selected>Slightly rough (3)</option>
+                  <option value="2">Smooth (2)</option>
+                  <option value="1.5">Slickensided (1.5)</option>
+                  <option value="1">Polished (1)</option>
+                  <option value="0.5">Very slick (0.5)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><span class="me-1">J<sub>a</sub></span>Description</label>
+                <select class="form-select" name="Ja">
+                  <option value="1">Unaltered (1)</option>
+                  <option value="2" selected>Slightly altered (2)</option>
+                  <option value="3">Silty/sandy (3)</option>
+                  <option value="4">Clay coating (4)</option>
+                  <option value="6">Soft clay (6)</option>
+                  <option value="8">Thick clay (8)</option>
+                  <option value="10">Very weak (10)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label"><span class="me-1">J<sub>w</sub></span>Description</label>
+                <select class="form-select" name="Jw">
+                  <option value="1" selected>Dry (1.0)</option>
+                  <option value="0.66">Damp (0.66)</option>
+                  <option value="0.5">Wet (0.5)</option>
+                  <option value="0.3">High inflow (0.3)</option>
+                  <option value="0.1">Severe (0.1)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label">Depth From Surface</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="depthFrom" value="0">
+                  <span class="input-group-text">m</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Design/Required Span</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="thk" value="4.5" step="0.1">
+                  <span class="input-group-text">m</span>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">ESR (usage)</label>
+                <select class="form-select" name="esr">
+                  <option value="3">Temporary opening (3)</option>
+                  <option value="1.6">Permanent opening (1.6)</option>
+                  <option value="1.3" selected>Main access (1.3)</option>
+                  <option value="1.0">Civil tunnel (1.0)</option>
+                  <option value="0.8">Long-life (0.8)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">SRF mode</label>
+                <select class="form-select" name="srfMode">
+                  <option value="auto" selected>Auto from UCS/σv</option>
+                  <option value="manual">Manual</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">SRF (if manual)</label>
+                <input type="number" class="form-control" name="srfManual" value="2.5" step="0.5">
+              </div>
+              <div class="col-md-6 d-grid">
+                <label class="form-label invisible">.</label>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-calculator me-1"></i> Predict</button>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <hr>
+
+        <div class="row g-3">
+          <div class="col-xl-6">
+            <div class="border rounded p-3">
+              <div class="fw-bold mb-1">Key Results</div>
+              <div class="row g-2">
+                <div class="col-sm-6">
+                  <div class="border rounded p-2">
+                    <div class="muted small">Q value</div>
+                    <div class="val fs-4" id="outQ">—</div>
+                    <div class="small">RMR≈9 ln Q + 44: <span id="outRMR">—</span></div>
+                    <div class="small">SRF: <span id="outSRF">—</span> | ESR: <span id="outESR">—</span></div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="border rounded p-2">
+                    <div class="muted small">Capacity vs Requirement</div>
+                    <div class="small">Capacity Span: <span id="outSpan">—</span> m</div>
+                    <div class="small">Required Span: <span id="outReq">—</span> m</div>
+                    <div class="val fs-4">FOS = <span id="outFOS">—</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note mt-2">FOS = (2·ESR·Q<sup>0.4</sup>) / RequiredSpan. Chart shows iso-FOS lines to match your stand-up/unsupported-span references.</div>
+            </div>
+          </div>
+
+          <div class="col-xl-6">
+            <div class="border rounded p-3">
+              <div class="fw-bold">Span vs Q with iso-FOS lines</div>
+              <canvas id="fosChart" height="200"></canvas>
+              <div class="small text-muted mt-2">Log–log plot. Point • = Required Span; ▲ = Capacity from Q/ESR.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="card section-card mb-3">
+      <div class="card-header">Prediction History</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Date</th><th>Q</th><th>RMR</th><th>ESR</th><th>Req (m)</th><th>Cap (m)</th><th>FOS</th><th>Action</th></tr></thead>
+          <tbody id="tblSpan"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= 2.6.2 Seismic module (from your last version) ========= -->
+  <section id="seis" class="module">
+    <div class="card section-card mb-3">
+      <div class="card-header bg-primary text-white">
+        <i class="bi bi-activity me-1"></i> Seismic & Microseismic Monitoring
+      </div>
+      <div class="card-body">
+        <form id="formSeis" class="row g-2">
+          <div class="col-lg-8">
+            <div class="row g-2">
+              <div class="col-md-3">
+                <label class="form-label">Event rate</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="rate" value="6" step="1" min="0">
+                  <span class="input-group-text">/hr</span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Avg magnitude</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" name="ml" value="1.2" step="0.1">
+                  <span class="input-group-text">M<sub>L</sub></span>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">b-value mode</label>
+                <select class="form-select" name="bmode">
+                  <option value="auto" selected>Auto (heuristic)</option>
+                  <option value="manual">Manual</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">b-value (manual)</label>
+                <input type="number" class="form-control" name="bman" value="0.9" step="0.05" min="0.3" max="2.0">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Window</label>
+                <select class="form-select" name="win">
+                  <option value="1">1 hr</option>
+                  <option value="6" selected>6 hr</option>
+                  <option value="24">24 hr</option>
+                </select>
+              </div>
+              <div class="col-md-3 d-grid">
+                <label class="form-label invisible">.</label>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-graph-up-arrow me-1"></i> Analyze</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="col-lg-4">
+            <div class="row g-2">
+              <div class="col-6">
+                <div class="border rounded p-2 text-center">
+                  <div class="muted small">Hazard</div>
+                  <div class="val fs-4" id="kHaz">—</div>
+                  <div class="small" id="kBand">—</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="border rounded p-2 text-center">
+                  <div class="muted small">Largest ML</div>
+                  <div class="val fs-4" id="kMax">—</div>
+                  <div class="small">last window</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+
+        <hr>
+
+        <div class="row g-3">
+          <div class="col-xl-7">
+            <div class="border rounded p-3">
+              <div class="fw-bold">Event Rate & Avg Magnitude</div>
+              <canvas id="seisDual" height="180"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-5">
+            <div class="border rounded p-3">
+              <div class="fw-bold">Hazard (Traffic-Light)</div>
+              <canvas id="seisHaz" height="180"></canvas>
+              <div class="note mt-2" id="seisNote">—</div>
+              <ul class="mt-2" id="seisRecs" style="padding-left:1.1rem;"></ul>
+            </div>
+          </div>
+          <div class="col-xl-12">
+            <div class="border rounded p-3">
+              <div class="fw-bold">b-value Trend</div>
+              <canvas id="bTrend" height="160"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Seismic History -->
+    <div class="card section-card mb-3">
+      <div class="card-header">Seismic Windows (History)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Time</th><th>Window</th><th>Rate (/hr)</th><th>Avg ML</th><th>b</th><th>Hazard %</th><th>Action</th></tr></thead>
+          <tbody id="tblSeis"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========= NEW: Imaging (Face AI) ========= -->
+  <section id="vision" class="module">
+    <div class="card section-card mb-3">
+      <div class="card-header bg-primary text-white">
+        <i class="bi bi-camera-video me-1"></i> Imaging (Face AI) — Face photo → Support & Risk
+      </div>
+      <div class="card-body">
+        <form id="formVision" class="row g-2">
+          <div class="col-lg-7">
+            <label class="form-label">Upload face image (photo/snapshot)</label>
+            <input type="file" class="form-control" id="faceFile" accept="image/*">
+            <div class="small text-muted mt-1">Tip: A square-on shot of the face helps feature detection & spacing layout. Photogrammetry/SfM or SLAM LiDAR scans can be used when available. </div>
+            <div class="mt-3 border rounded p-2">
+              <div class="fw-bold mb-1">Preview & Detections</div>
+              <canvas id="faceCanvas" class="w-100 pixel" height="280"></canvas>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="border rounded p-3">
+              <div class="fw-bold mb-2">Predicted Support (from image)</div>
+              <div class="row g-2">
+                <div class="col-sm-6"><div class="border rounded p-2 text-center"><div class="muted small">Bolt Length</div><div class="val fs-5" id="vBoltL">—</div><div class="small">m</div></div></div>
+                <div class="col-sm-6"><div class="border rounded p-2 text-center"><div class="muted small">Spacing</div><div class="val fs-5" id="vSpace">—</div><div class="small">m × m</div></div></div>
+                <div class="col-sm-12"><div class="border rounded p-2 text-center"><div class="muted small">Shotcrete</div><div class="val fs-5" id="vShot">—</div><div class="small">mm (fiber)</div></div></div>
+              </div>
+              <hr>
+              <div class="fw-bold mb-1">Detected features</div>
+              <div class="small">Fractures: <span id="vFrac">0</span> • Deformation: <span id="vDef">0</span> • Faults: <span id="vFault">0</span></div>
+            </div>
+            <div class="border rounded p-3 mt-2">
+              <div class="fw-bold mb-1">3D Bolt Grid (with mid-points)</div>
+              <canvas id="vision3d" class="w-100 pixel" height="220"></canvas>
+              <div class="small text-muted">• = bolts; ◦ = center points between supports</div>
+            </div>
+            <div class="d-grid mt-2"><button class="btn btn-primary" type="submit"><i class="bi bi-cpu me-1"></i> Analyze Face</button></div>
+          </div>
+        </form>
+
+        <hr>
+
+        <div class="row g-3">
+          <div class="col-xl-6">
+            <div class="border rounded p-3">
+              <div class="fw-bold">Actionable Recommendations</div>
+              <ul class="mb-0" id="visionRecs" style="padding-left:1.1rem;"></ul>
+              <div class="small text-muted mt-2">Computer vision detections are heuristic here; on site, use trained crack/fracture models and point-cloud differencing for deformation & shotcrete checks. </div>
+            </div>
+          </div>
+          <div class="col-xl-6">
+            <div class="border rounded p-3">
+              <div class="fw-bold">What to enable next (Optional)</div>
+              <ul class="mb-0">
+                <li>Generate a **photogrammetric point cloud** (SfM/MMS) to quantify discontinuity sets & wedge risks. </li>
+                <li>Run **SLAM LiDAR** passes for repeatable 3D change detection & convergence trending. :contentReference[oaicite:2]{index=2}</li>
+                <li>Use **deep learning crack/fracture** detection to track length/width/opening. </li>
+                <li>Use **point-cloud differencing** to estimate shotcrete thickness & spalling. :contentReference[oaicite:4]{index=4}</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Vision History -->
+    <div class="card section-card mb-3">
+      <div class="card-header">Vision Runs (History)</div>
+      <div class="card-body p-0">
+        <table class="table table-sm mb-0 align-middle">
+          <thead class="table-light"><tr><th>Date</th><th>Fractures</th><th>Deform.</th><th>Faults</th><th>Bolt L (m)</th><th>Spacing (m)</th><th>Shotcrete (mm)</th><th>Action</th></tr></thead>
+          <tbody id="tblVision"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title">Details</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div id="detailText" class="note mb-2"></div>
+        <canvas id="detailCanvas" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<script>
+/* ===== nav ===== */
+function openModule(id){
+  document.querySelectorAll(".module").forEach(m=>m.style.display="none");
+  const el=document.getElementById(id); if(el){el.style.display="block"; window.scrollTo({top:0,behavior:"smooth"});}
+}
+document.getElementById("nav").addEventListener("click",function(e){
+  const t=e.target; if(t && t.dataset.open){ e.preventDefault();
+    this.querySelectorAll("a").forEach(a=>a.classList.remove("active"));
+    t.classList.add("active"); openModule(t.dataset.open);
+  }
+});
+
+/* ===== helpers ===== */
+function addRow(tbodyId, cells, detail){
+  const tb=document.getElementById(tbodyId); const tr=document.createElement("tr");
+  cells.forEach(c=>{const td=document.createElement("td"); td.textContent=c; tr.appendChild(td);});
+  const td=document.createElement("td"); const b=document.createElement("button");
+  b.className="btn btn-sm btn-outline-primary"; b.textContent="View";
+  b.dataset.detail=encodeURIComponent(JSON.stringify(detail||{})); td.appendChild(b); tr.appendChild(td);
+  tb.insertBefore(tr, tb.firstChild);
+}
+let detailChart=null;
+function colorGrade(v){return v>=1.2?"#5cb85c":(v>=1.0?"#f0ad4e":"#d9534f");}
+
+/* ===== recommendations (span) ===== */
+function qualityFromRMR(rmr){ if(rmr>=60) return "GOOD"; if(rmr>=40) return "FAIR"; if(rmr>=20) return "POOR"; return "VERY POOR"; }
+function supportFromFOS(span, fos){
+  if(fos>=1.3) return "Spot bolts at discontinuities; mesh optional; 30–40 mm shotcrete in crown only if needed.";
+  if(fos>=1.1) return "Pattern bolts 2.4 m @ 1.5×1.5 m + mesh; 40–60 mm shotcrete in crown/shoulders.";
+  if(fos>=0.9) return "Pattern bolts 2.4–3.0 m @ 1.2×1.2 m + mesh & straps; 75–100 mm fiber shotcrete; consider cable bolts for spans >5 m.";
+  return "Heavy support: 3.0–4.0 m bolts @ 1.2×1.2 m + steel sets/lattice girders; 100–150 mm fiber shotcrete; forepoling/canopy as required.";
+}
+function excavationFromQuality(qty){
+  if(qty==="GOOD") return "Standard drill & blast or mechanized; 3–4 m advance rounds; normal sequencing.";
+  if(qty==="FAIR") return "Shorter rounds (2–3 m); sequential excavation; pre-mark joints; manage blast damage.";
+  if(qty==="POOR") return "Short rounds (1–1.5 m); immediate support after each round; reduce perimeter charge; consider pre-support.";
+  return "Very short rounds (<1 m); staged/forepoling or canopy tubes; strict blast control; continuous support install.";
+}
+function numericSupport(span, Q, fos){
+  const L = Math.max(1.8, +(0.35*span + 1).toFixed(1));
+  const S = Math.max(0.9, +(1.8 - 0.25*Math.log10(Math.max(Q,0.1))).toFixed(2));
+  const comment = (fos>=1.2) ? "Light pattern/spotting likely sufficient."
+                 : (fos>=1.0) ? "Moderate pattern with mesh/shotcrete recommended."
+                 : "Dense pattern + heavy lining likely required.";
+  return `${L.toFixed(1)} m bolts @ ${S.toFixed(2)} × ${S.toFixed(2)} m; ${comment}`;
+}
+function standupTimeDays(span, Q){
+  const t = Math.max(0.5, 0.2*Math.pow(Math.max(Q,0.05),1.2)*(2/Math.max(span,0.5)));
+  if(t>=14) return `${t.toFixed(1)} days (long)`; if(t>=3) return `${t.toFixed(1)} days (moderate)`; return `${t.toFixed(1)} days (short)`;
+}
+function stabilityStatement(capSpan, reqSpan, fos){
+  const band = fos>=1.2 ? "Stable (green)" : (fos>=1.0 ? "Marginal (amber)" : "Unstable (red)");
+  return `Capacity ${capSpan.toFixed(2)} m vs Required ${reqSpan.toFixed(2)} m → FOS ${fos.toFixed(2)} ⇒ ${band}.`;
+}
+
+/* ===== modal router ===== */
+document.body.addEventListener("click",e=>{
+  const b=e.target; if(!(b.tagName==="BUTTON" && b.textContent==="View")) return;
+  let d={}; try{d=JSON.parse(decodeURIComponent(b.dataset.detail||"%7B%7D"));}catch(_){}
+  if(detailChart) detailChart.destroy();
+  const ctx=document.getElementById("detailCanvas").getContext("2d");
+  detailChart=new Chart(ctx,{type:(d.type||"line"),data:{labels:d.labels||[],datasets:d.datasets||[]},options:{plugins:{legend:{position:"bottom"}}}});
+
+  const m=d.metrics||{};
+  const hasSpan = ("FOS" in m || "Q" in m);
+  const hasSeis = ("haz" in m && "rate" in m && "ml" in m && "b" in m);
+  const hasVision = ("boltL" in m && "space" in m);
+
+  if(hasSpan){
+    const ql=(typeof m.RMR==="number")?qualityFromRMR(m.RMR):"—";
+    const sup=(typeof m.FOS==="number"&&typeof m.req==="number")?supportFromFOS(m.req,m.FOS):"—";
+    const ex =(ql!=="—")?excavationFromQuality(ql):"—";
+    const ns =(typeof m.Q==="number"&&typeof m.FOS==="number"&&typeof m.req==="number")?numericSupport(m.req,m.Q,m.FOS):"—";
+    const du =(typeof m.Q==="number"&&typeof m.req==="number")?standupTimeDays(m.req,m.Q):"—";
+    const st =(typeof m.cap==="number"&&typeof m.req==="number"&&typeof m.FOS==="number")?stabilityStatement(m.cap,m.req,m.FOS):"—";
+    let pathHtml="";
+    if(typeof m.cap==="number"&&typeof m.req==="number"&&typeof m.Q==="number"&&typeof m.ESR==="number"&&m.cap<m.req){
+      const Qreq=Math.pow(m.req/(2*m.ESR),2.5); const k=Qreq/Math.max(m.Q,1e-6);
+      const srfTarget=(typeof m.SRF==="number")?(m.SRF/Math.max(k,1e-6)):null;
+      pathHtml=`<hr class="my-3"><div class="mb-2"><strong>How to reach Required Span from Capacity</strong></div>
+        <div class="mb-1">Capacity = ${m.cap.toFixed(2)} m, Required = ${m.req.toFixed(2)} m (gap ${(m.req-m.cap).toFixed(2)} m)</div>
+        <ul class="mb-2">
+          <li>Target Q* ≈ <strong>${Qreq.toFixed(2)}</strong> (current Q = ${m.Q.toFixed(2)} ⇒ improvement factor <strong>k ≈ ${k.toFixed(2)}</strong>).</li>
+          <li>Levers (choose combo so product ≈ k): ↑(RQD/Jn), ↑(Jr/Ja), ↑Jw, or ↓SRF ⇒ SRF ≈ ${srfTarget?(`<strong>${srfTarget.toFixed(2)}</strong>`):"SRF/k"}.</li>
+          <li>Temporarily raise ESR with immediate support, or reduce effective unsupported span via temporary supports.</li>
+        </ul>`;
+    }
+    document.getElementById("detailText").innerHTML=
+      `<div class="mb-2"><strong>Recommendations from Predictions</strong></div>
+       <ul class="mb-0">
+        <li><strong>QUALITY:</strong> ${ql}</li>
+        <li><strong>APPLICABLE SUPPORT:</strong> ${sup}</li>
+        <li><strong>APPLICABLE EXCAVATION:</strong> ${ex}</li>
+        <li><strong>Support Requirement:</strong> ${ns}</li>
+        <li><strong>Duration of Collapse (stand-up time, indicative):</strong> ${du}</li>
+        <li><strong>Stability Analysis:</strong> ${st}</li>
+       </ul>${pathHtml}
+       <div class="small text-muted mt-2">Heuristics; confirm with site design criteria.</div>`;
+  } else if(hasSeis){
+    const recHtml = buildSeisRecommendations(m.rate, m.ml, m.b, m.haz, m.win);
+    document.getElementById("detailText").innerHTML = recHtml;
+  } else if(hasVision){
+    document.getElementById("detailText").innerHTML = buildVisionRecommendations(m);
+  } else {
+    document.getElementById("detailText").textContent=d.text||"";
+  }
+  new bootstrap.Modal(document.getElementById("detailModal")).show();
+});
+
+/* ===== FOS chart (log–log) ===== */
+const qGrid=[0.1,0.2,0.4,1,2,4,10,40,100,400,1000];
+const fosVals=[0.8,0.9,1.0,1.1,1.2,1.3];
+const fosChart=new Chart(document.getElementById("fosChart").getContext("2d"),{
+  type:"line",
+  data:{labels:qGrid.map(String),datasets:[]},
+  options:{
+    responsive:true,
+    plugins:{legend:{position:"bottom"},annotation:{annotations:{}}},
+    parsing:false,
+    scales:{
+      x:{type:"logarithmic", title:{display:true,text:"Q value"}, ticks:{min:0.1,max:1000}},
+      y:{type:"logarithmic", title:{display:true,text:"Unsupported span (m)"}, ticks:{min:0.5,max:300}}
+    }
+  }
+});
+
+/* ===== core computations (span) ===== */
+function autoSRF(ucs, sigv){
+  const r=ucs/Math.max(sigv,0.1);
+  if(r>=10) return 1.0; if(r>=5) return 2.5; if(r>=2.5) return 5.0; if(r>=1.0) return 10.0; return 20.0;
+}
+function computeAll(params){
+  const {rho,depth,ucs,rqd,Jn,Jr,Ja,Jw,ESR,SRF,reqSpan}=params;
+  const sigv=(rho*9.80665*depth)/1e6;
+  const Q=Math.max(1e-4, ((rqd/Jn)*(Jr/Ja)*(Jw/SRF)));
+  const RMR=Math.min(100, Math.max(0, 9*Math.log(Q)+44));
+  const capSpan=2.0*ESR*Math.pow(Q,0.4);
+  const FOS=capSpan/Math.max(reqSpan,0.01);
+  return {Q,RMR,capSpan,FOS,sigv};
+}
+function updateFosChart(ESR,Q,capSpan,reqSpan){
+  const capCurve={label:"Max Unsupported Span (FOS = 1)",data:qGrid.map(q=>({x:q,y:2.0*ESR*Math.pow(q,0.4)})),borderWidth:3,pointRadius:0,fill:false};
+  const ds=fosVals.map(f=>({label:"FOS "+f.toFixed(1),data:qGrid.map(q=>({x:q,y:2.0*ESR*Math.pow(q,0.4)*f})),borderDash:(Math.abs(f-1.0)<1e-6?[]:[6,4]),borderWidth:1.5,pointRadius:0,fill:false}));
+  const ptReq={type:"scatter",label:"Required span",data:[{x:Q,y:reqSpan}],pointStyle:"circle",pointRadius:6};
+  const ptCap={type:"scatter",label:"Capacity span",data:[{x:Q,y:capSpan}],pointStyle:"triangle",pointRadius:7};
+  fosChart.data.datasets=[capCurve,...ds,ptReq,ptCap];
+  const ok=capSpan/Math.max(reqSpan,0.01)>=1.0;
+  fosChart.options.plugins.annotation.annotations={
+    qLine:{type:"line",xMin:Q,xMax:Q,yMin:0.5,yMax:300,borderColor:"#6c757d",borderDash:[4,4],borderWidth:1},
+    reqLine:{type:"line",yMin:reqSpan,yMax:reqSpan,xMin:0.1,xMax:1000,borderColor:"#6c757d",borderDash:[4,4],borderWidth:1,
+      label:{display:true,content:`Required = ${reqSpan.toFixed(2)} m`,backgroundColor:"rgba(0,0,0,0.65)",color:"#fff",position:"start",yAdjust:-6}},
+    band:{type:"box",xMin:Q*0.98,xMax:Q*1.02,yMin:Math.min(reqSpan,capSpan),yMax:Math.max(reqSpan,capSpan),backgroundColor:ok?"rgba(92,184,92,0.18)":"rgba(217,83,79,0.18)",borderWidth:0},
+    fosLabel:{type:"label",xValue:Q,yValue:Math.max(reqSpan,capSpan)*1.12,backgroundColor:"rgba(0,0,0,0.8)",color:"#fff",padding:6,
+      content:[`FOS = Capacity / Required`,`= ${capSpan.toFixed(2)} / ${reqSpan.toFixed(2)} = ${(capSpan/reqSpan).toFixed(2)}`],textAlign:"center"}
+  };
+  fosChart.update();
+}
+
+/* ===== form wire-up (span) ===== */
+const els={outQ:document.getElementById("outQ"),outRMR:document.getElementById("outRMR"),outSRF:document.getElementById("outSRF"),outESR:document.getElementById("outESR"),outSpan:document.getElementById("outSpan"),outReq:document.getElementById("outReq"),outFOS:document.getElementById("outFOS")};
+document.getElementById("formSpan").addEventListener("submit",function(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const rho=+fd.get("rho")||2700, depth=+fd.get("depth")||500, ucs=+fd.get("ucs")||120, rqd=+fd.get("rqd")||70;
+  const Jn=+fd.get("Jn")||6, Jr=+fd.get("Jr")||3, Ja=+fd.get("Ja")||2, Jw=+fd.get("Jw")||1;
+  const ESR=+fd.get("esr")||1.3, reqSpan=+fd.get("thk")||4.5, srfMode=fd.get("srfMode"), srfManual=+fd.get("srfManual")||2.5;
+  const sigv=(rho*9.80665*depth)/1e6; const SRF=(srfMode==="manual")?srfManual:autoSRF(ucs,sigv);
+  const {Q,RMR,capSpan,FOS}=computeAll({rho,depth,ucs,rqd,Jn,Jr,Ja,Jw,ESR,SRF,reqSpan});
+  els.outQ.textContent=Q.toFixed(2); els.outRMR.textContent=Math.round(RMR); els.outSRF.textContent=SRF.toFixed(2);
+  els.outESR.textContent=ESR.toFixed(2); els.outSpan.textContent=capSpan.toFixed(2); els.outReq.textContent=reqSpan.toFixed(2);
+  els.outFOS.textContent=FOS.toFixed(2); els.outFOS.parentElement.style.color=colorGrade(FOS);
+  updateFosChart(ESR,Q,capSpan,reqSpan);
+  const labels=["Q","Span cap","Span req","FOS"];
+  addRow("tblSpan",
+    [new Date().toISOString().slice(0,10),Q.toFixed(2),Math.round(RMR),ESR.toFixed(2),reqSpan.toFixed(2),capSpan.toFixed(2),FOS.toFixed(2)],
+    {labels,datasets:[{label:"Value",data:[Q,capSpan,reqSpan,FOS],tension:0.3}],metrics:{Q,RMR,ESR,SRF,req:reqSpan,cap:capSpan,FOS}}
+  );
+});
+
+/* ======== Seismic module logic ======== */
+const seisDual=new Chart(document.getElementById("seisDual").getContext("2d"),{
+  type:"line",
+  data:{labels:["T-5","T-4","T-3","T-2","T-1","Now"],
+        datasets:[
+          {label:"Event Rate (/hr)",data:[4,5,7,6,8,6],tension:0.3,yAxisID:"y1"},
+          {label:"Avg ML",data:[0.8,0.9,1.0,1.1,1.3,1.2],tension:0.3,yAxisID:"y2"}
+        ]},
+  options:{plugins:{legend:{position:"bottom"}},scales:{y1:{type:"linear",position:"left"},y2:{type:"linear",position:"right"}}}
+});
+const seisHaz=new Chart(document.getElementById("seisHaz").getContext("2d"),{
+  type:"bar", data:{labels:["Hazard"],datasets:[{label:"%",data:[62]}]},
+  options:{plugins:{legend:{display:false}},scales:{y:{min:0,max:100}}}
+});
+const bTrend=new Chart(document.getElementById("bTrend").getContext("2d"),{
+  type:"line", data:{labels:["W-5","W-4","W-3","W-2","W-1","Now"],datasets:[{label:"b-value",data:[1.1,1.0,0.95,0.9,0.88,0.9],tension:0.3}]},
+  options:{plugins:{legend:{position:"bottom"}},scales:{y:{min:0.5,max:1.8}}}
+});
+function hazardScore(rate, ml, b){
+  const h = Math.max(0, Math.min(100, 20 + 6*rate + 10*ml + 20*(1.0 - Math.min(1.5,b)/1.5)));
+  return h;
+}
+function bandFromHaz(h){ return h>=70?"High":(h>=40?"Medium":"Low"); }
+function buildSeisRecommendations(rate, ml, b, haz, win){
+  const band = bandFromHaz(haz);
+  const items = [];
+  if(haz>=70){ items.push("<strong>Access:</strong> Suspend work in flagged headings; barricade high-risk zones; re-entry protocol."); }
+  else if(haz>=40){ items.push("<strong>Access:</strong> Restrict access; increase inspections; authorized personnel only."); }
+  else { items.push("<strong>Access:</strong> Normal operations; routine watch."); }
+  if(haz>=70){ items.push("<strong>Monitoring:</strong> 5–15 min rolling windows; aftershock watch; verify station health."); }
+  else if(haz>=40){ items.push("<strong>Monitoring:</strong> 15–30 min windows; watch clusters near active panels."); }
+  else { items.push("<strong>Monitoring:</strong> Hourly aggregation; daily b-value review."); }
+  if(ml>=1.2 || haz>=70){ items.push("<strong>Blasting:</strong> Reduce charge/delay, deck charges, increase burden/spacing, off-shift window; re-entry delay."); }
+  else if(haz>=40){ items.push("<strong>Blasting:</strong> Review timing; avoid coincident delays; consider preconditioning."); }
+  else { items.push("<strong>Blasting:</strong> Keep PPV compliance checks."); }
+  if(b<0.9 || haz>=70){ items.push("<strong>Support/Sequence:</strong> Temporary support in active headings; review extraction order; consider destress blasts."); }
+  else if(haz>=40){ items.push("<strong>Support/Sequence:</strong> Tighten cycle control; install support promptly; limit concurrent faces."); }
+  else { items.push("<strong>Support/Sequence:</strong> Maintain schedule; QA/QC support."); }
+  if(haz>=70){ items.push("<strong>Comms:</strong> Immediate notification to control & Geotech; shift briefings; incident log."); }
+  else if(haz>=40){ items.push("<strong>Comms:</strong> Notify supervisors/Geotech; flag zones on dashboard."); }
+  else { items.push("<strong>Comms:</strong> Daily summary to ops & geotech."); }
+  return `<div class="mb-2"><strong>Recommended Actions (${band} risk)</strong></div>
+          <ul class="mb-0"><li>${items.join("</li><li>")}</li></ul>
+          <div class="small text-muted mt-2">Guidance only—confirm with site TARP.</div>`;
+}
+document.getElementById("formSeis").addEventListener("submit",function(e){
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const rate=+fd.get("rate")||6, ml=+fd.get("ml")||1.2, win=+fd.get("win")||6;
+  const bmode=fd.get("bmode"), bman=+fd.get("bman")||0.9;
+  const bauto=Math.max(0.5, 1.2 - 0.03*rate - 0.1*(ml-1.0));
+  const b=(bmode==="manual")?bman:bauto;
+
+  seisDual.data.datasets[0].data=[rate-2,rate-1,rate,rate+1,rate-1,rate];
+  seisDual.data.datasets[1].data=[ml-0.3,ml-0.2,ml-0.1,ml,ml+0.1,ml];
+  seisDual.update();
+
+  const haz=hazardScore(rate, ml, b);
+  seisHaz.data.datasets[0].data=[haz];
+  seisHaz.update();
+
+  const bArr=bTrend.data.datasets[0].data.slice(1); bArr.push(b);
+  bTrend.data.datasets[0].data=bArr; bTrend.update();
+
+  document.getElementById("kHaz").textContent=Math.round(haz)+"%";
+  document.getElementById("kBand").textContent=bandFromHaz(haz);
+  document.getElementById("kMax").textContent=ml.toFixed(1);
+  document.getElementById("seisNote").textContent =
+    (haz>=70?"Rockburst risk elevated; suspend flagged headings.":
+     haz>=40?"Heightened monitoring; restrict access; review sequencing.":
+     "Normal operations; routine watch.");
+  document.getElementById("seisRecs").innerHTML = buildSeisRecommendations(rate, ml, b, haz, win);
+
+  const labels=["Rate","Avg ML","b","Hazard %"];
+  addRow("tblSeis",
+    [new Date().toTimeString().slice(0,5), win+"h", String(rate), ml.toFixed(1), b.toFixed(2), Math.round(haz)+"%"],
+    {type:"line",labels,datasets:[{label:"Window Stats",data:[rate,ml,b,haz],tension:0.3}],metrics:{rate,ml,b,haz,win},text: buildSeisRecommendations(rate, ml, b, haz, win)}
+  );
+});
+
+/* ======== Imaging (Face AI) logic ======== */
+const faceImg=new Image();
+const faceCanvas=document.getElementById("faceCanvas");
+const fctx=faceCanvas.getContext("2d");
+function drawFace(img){
+  // fit image into canvas
+  const cw=faceCanvas.clientWidth||faceCanvas.width;
+  faceCanvas.width=cw; faceCanvas.height=280;
+  const scale=Math.min(faceCanvas.width/img.width, faceCanvas.height/img.height);
+  const iw=img.width*scale, ih=img.height*scale, ix=(faceCanvas.width-iw)/2, iy=(faceCanvas.height-ih)/2;
+  fctx.clearRect(0,0,faceCanvas.width,faceCanvas.height);
+  fctx.drawImage(img, ix, iy, iw, ih);
+  return {ix,iy,iw,ih};
+}
+function fakeDetections(boxCount){
+  // produce pseudo detections: type, bbox, severity
+  const types=["fracture","deformation","fault"];
+  const boxes=[];
+  for(let i=0;i<boxCount;i++){
+    const t=types[Math.floor(Math.random()*types.length)];
+    boxes.push({t, x:Math.random()*0.7+0.15, y:Math.random()*0.6+0.2, w:Math.random()*0.15+0.08, h:Math.random()*0.1+0.06, s:Math.random()*0.6+0.4});
+  }
+  return boxes;
+}
+function renderBoxes(layout, boxes){
+  boxes.forEach(b=>{
+    const x=layout.ix + b.x*layout.iw, y=layout.iy + b.y*layout.ih, w=b.w*layout.iw, h=b.h*layout.ih;
+    fctx.lineWidth=2; fctx.setLineDash(b.t==="fault"?[6,4]:(b.t==="deformation"?[3,3]:[]));
+    fctx.strokeStyle = b.t==="fault"?"#d9534f":(b.t==="deformation"?"#f0ad4e":"#0d6efd");
+    fctx.strokeRect(x,y,w,h);
+    fctx.setLineDash([]);
+    fctx.fillStyle="rgba(0,0,0,0.6)"; fctx.fillRect(x,y-18,Math.max(60,w),18);
+    fctx.fillStyle="#fff"; fctx.font="12px sans-serif"; fctx.fillText(`${b.t}`, x+4, y-5);
+  });
+}
+function supportFromImage(frac, def, fault){
+  // risk proxy from counts (simple heuristic)
+  const risk = frac*1.0 + def*1.2 + fault*1.8;
+  const spanGuess=4.5;
+  const spacing = Math.max(0.8, +(1.8 - 0.03*risk).toFixed(2));         // tighter with risk
+  const boltL   = Math.max(2.0, +(0.35*spanGuess + 1 + 0.02*risk).toFixed(1));
+  const shot    = Math.min(150, Math.round(60 + 2.0*risk));              // mm
+  return {boltL, spacing, shot, risk};
+}
+function draw3DGrid(spacing){
+  const c=document.getElementById("vision3d"), ctx=c.getContext("2d");
+  const W=c.width=(c.clientWidth||c.width), H=c.height;
+  ctx.clearRect(0,0,W,H);
+  // simple perspective plane (face) with grid
+  const cols=Math.max(3, Math.round(6/spacing)), rows=Math.max(3, Math.round(4/spacing));
+  function proj(x,y,z){ // x,y in meters, z depth (0..1)
+    const f=220/(z*200+220);
+    const u=W*0.15 + x*80*f, v=H*0.75 - y*80*f;
+    return [u,v];
+  }
+  // draw plane outline
+  ctx.strokeStyle="#6c757d"; ctx.strokeRect(W*0.15, H*0.15, W*0.7, H*0.6);
+  // bolts (•) and midpoints (◦)
+  const points=[];
+  for(let r=0;r<rows;r++){
+    for(let ccol=0; ccol<cols; ccol++){
+      const x=ccol*(1), y=r*(1), z=0.2+ r*0.02 + ccol*0.02;
+      const [u,v]=proj(x,y,z);
+      points.push([u,v]);
+      ctx.fillStyle="#0d6efd"; ctx.beginPath(); ctx.arc(u,v,3,0,Math.PI*2); ctx.fill(); // bolt
+    }
+  }
+  // midpoints between bolts
+  ctx.strokeStyle="#198754";
+  for(let i=0;i<points.length;i++){
+    // right neighbor
+    if((i+1)%cols!==0){
+      const p=points[i], q=points[i+1];
+      const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+      ctx.beginPath(); ctx.arc(mx,my,2.2,0,Math.PI*2); ctx.stroke();
+    }
+    // bottom neighbor
+    const down=i+cols; if(down<points.length){
+      const p=points[i], q=points[down];
+      const mx=(p[0]+q[0])/2, my=(p[1]+q[1])/2;
+      ctx.beginPath(); ctx.arc(mx,my,2.2,0,Math.PI*2); ctx.stroke();
+    }
+  }
+}
+function buildVisionRecommendations(m){
+  const lines=[];
+  const riskBand = (m.risk>=12)?"High":(m.risk>=6?"Medium":"Low");
+  lines.push(`<strong>Risk:</strong> ${riskBand} (image-based) — tighten cycle, install support promptly.`);
+  // Fault-driven structural geology actions
+  if(m.fault>0){
+    lines.push("<strong>Faults detected:</strong> Cable bolts across structures; install straps/mesh; reduce advance (<1.5 m); orient holes to stitch across discontinuities; monitor for shear offsets.");
+  }
+  if(m.frac>=5){ lines.push("<strong>Dense fractures:</strong> Reduce perimeter charge; fiber shotcrete 75–100 mm; consider pattern bolts @ ≤1.2 m."); }
+  if(m.def>=3){ lines.push("<strong>Deformation signs:</strong> Add temporary sets; install convergence pins; increase inspection frequency (per shift)."); }
+  lines.push(`<strong>Predicted support:</strong> ${m.boltL.toFixed(1)} m bolts @ ${m.spacing.toFixed(2)} × ${m.spacing.toFixed(2)} m; shotcrete ${m.shot} mm.`);
+  lines.push("<strong>Optimize D&B:</strong> Shorter rounds; decked charges; increase burden/spacing at weak sectors; avoid simultaneous delays near structures.");
+  lines.push("<strong>Next step (data quality):</strong> Create photogrammetric model (SfM) or SLAM LiDAR scan for accurate discontinuity/offset mapping and shotcrete thickness by differencing successive clouds.");
+  return `<ul class="mb-0"><li>${lines.join("</li><li>")}</li></ul>`;
+}
+
+document.getElementById("faceFile").addEventListener("change",e=>{
+  const f=e.target.files && e.target.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f); faceImg.onload=()=>{ drawFace(faceImg); }; faceImg.src=url;
+});
+
+document.getElementById("formVision").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!faceImg.src){ alert("Upload a face image first."); return; }
+  const layout=drawFace(faceImg);
+  // pseudo detections (replace with real model outputs when integrated)
+  const boxes=fakeDetections(8 + Math.floor(Math.random()*6));
+  renderBoxes(layout, boxes);
+
+  // counts
+  let frac=0, def=0, fault=0;
+  boxes.forEach(b=>{ if(b.t==="fracture") frac++; else if(b.t==="deformation") def++; else fault++; });
+
+  // predict support
+  const sup=supportFromImage(frac,def,fault);
+  document.getElementById("vBoltL").textContent=sup.boltL.toFixed(1);
+  document.getElementById("vSpace").textContent=`${sup.spacing.toFixed(2)} × ${sup.spacing.toFixed(2)}`;
+  document.getElementById("vShot").textContent=sup.shot;
+  document.getElementById("vFrac").textContent=frac;
+  document.getElementById("vDef").textContent=def;
+  document.getElementById("vFault").textContent=fault;
+
+  // 3D bolt grid & midpoints
+  draw3DGrid(sup.spacing);
+
+  // recommendations
+  const recHtml = buildVisionRecommendations({boltL:sup.boltL, spacing:sup.spacing, shot:sup.shot, risk:sup.risk, frac, def, fault});
+  document.getElementById("visionRecs").innerHTML = recHtml;
+
+  // History + modal details (with recommendations)
+  const labels=["Fractures","Deform.","Faults","Bolt L","Spacing","Shotcrete"];
+  addRow("tblVision",
+    [new Date().toISOString().slice(0,10), String(frac), String(def), String(fault), sup.boltL.toFixed(1), sup.spacing.toFixed(2), String(sup.shot)],
+    {
+      type:"line",
+      labels,
+      datasets:[{label:"Vision Snapshot",data:[frac,def,fault,sup.boltL,sup.spacing,sup.shot],tension:0.3}],
+      metrics:{boltL:sup.boltL, space:sup.spacing, shot:sup.shot, frac, def, fault, risk:sup.risk},
+      text: buildVisionRecommendations({boltL:sup.boltL, spacing:sup.spacing, shot:sup.shot, risk:sup.risk, frac, def, fault})
+    }
+  );
+});
+
+/* seed both existing modules once */
+document.getElementById("formSpan").dispatchEvent(new Event("submit"));
+document.getElementById("formSeis").dispatchEvent(new Event("submit"));
+</script>
+</body>
+</html>
